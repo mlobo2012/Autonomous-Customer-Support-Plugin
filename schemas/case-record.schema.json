@@ -1,0 +1,586 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/autonomous-customer-support/case-record.schema.json",
+  "title": "Autonomous Customer Support Case Record",
+  "description": "Durable cross-turn state for one support case. Audit log entries are append-only by policy and automation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseRecordId",
+    "ticket",
+    "customer",
+    "identityVerification",
+    "classification",
+    "laneStates",
+    "auditLog"
+  ],
+  "properties": {
+    "caseRecordId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "type": "string",
+      "default": "2.0.0"
+    },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "enum": ["support-platform", "email", "chat", "manual"]
+        },
+        "url": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "triaged", "in-progress", "waiting", "escalated", "resolved", "closed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "customer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accountId"],
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contactId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "plan": {
+          "type": "string"
+        },
+        "arrAtRisk": {
+          "type": "number",
+          "minimum": 0
+        },
+        "crmRecordUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "identityVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "evidence"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["unverified", "pending", "verified", "failed", "expired"]
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "verifiedAccountId": {
+          "type": "string"
+        },
+        "verifiedContactId": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["verified-email", "sso-session", "step-up-challenge", "manual-human-review", "none"]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "default": []
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "priority", "owner", "lane"],
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["bug", "how-to", "feature-request", "billing", "account", "integration", "security", "data", "performance"]
+        },
+        "secondaryCategory": {
+          "type": "string",
+          "enum": ["bug", "how-to", "feature-request", "billing", "account", "integration", "security", "data", "performance"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["P1", "P2", "P3", "P4"]
+        },
+        "productArea": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "lane": {
+          "type": "string",
+          "enum": ["answer", "action", "escalation", "kb-self-heal", "human"]
+        },
+        "routingReason": {
+          "type": "string"
+        },
+        "knownIssueRefs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "duplicateTicketIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "researchBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "sourceIds"],
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "sourceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "default": []
+        },
+        "sourceIndex": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "default": []
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "pendingReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "channel", "body", "claims"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["draft", "blocked", "verified", "sent"]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["support-platform", "email", "chat"]
+        },
+        "language": {
+          "type": "string",
+          "default": "en"
+        },
+        "body": {
+          "type": "string"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "default": []
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "grounding": {
+              "$ref": "#/$defs/gateResult"
+            },
+            "tone": {
+              "$ref": "#/$defs/gateResult"
+            },
+            "multilingualSafety": {
+              "$ref": "#/$defs/gateResult"
+            }
+          }
+        },
+        "sentAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sentByAgent": {
+          "type": "string"
+        }
+      }
+    },
+    "actionPlanRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "blocked", "approved", "executed", "cancelled"]
+        },
+        "authorization": {
+          "$ref": "#/$defs/gateResult"
+        }
+      }
+    },
+    "escalationPacket": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["not-needed", "draft", "blocked", "filed", "closed"]
+        },
+        "targetTeam": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Critical", "High", "Medium"]
+        },
+        "impact": {
+          "type": "string"
+        },
+        "businessImpactUsd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "reproductionSteps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "trackerIssueUrl": {
+          "type": "string"
+        },
+        "chatThreadUrl": {
+          "type": "string"
+        },
+        "coordinatorGate": {
+          "$ref": "#/$defs/gateResult"
+        },
+        "lastCustomerUpdateAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "kbWork": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "candidateArticleId": {
+          "type": "string"
+        },
+        "articleUrl": {
+          "type": "string"
+        },
+        "dedupeResult": {
+          "type": "string",
+          "enum": ["create-new", "update-existing", "duplicate-no-op", "blocked"]
+        },
+        "sourceCaseIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "laneStates": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/laneState"
+      },
+      "properties": {
+        "triage": {
+          "$ref": "#/$defs/laneState"
+        },
+        "answer": {
+          "$ref": "#/$defs/laneState"
+        },
+        "action": {
+          "$ref": "#/$defs/laneState"
+        },
+        "escalation": {
+          "$ref": "#/$defs/laneState"
+        },
+        "kbSelfHeal": {
+          "$ref": "#/$defs/laneState"
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intakeToTriageLatencySeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "groundedness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reopenCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "csat": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "auditLog": {
+      "type": "array",
+      "description": "Append-only chronological events. Writers must append; they must not mutate or delete prior entries.",
+      "items": {
+        "$ref": "#/$defs/auditEntry"
+      },
+      "default": []
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "connector", "title", "lastReviewedAt"],
+      "properties": {
+        "sourceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "connector": {
+          "type": "string",
+          "enum": ["support-platform", "CRM", "knowledge-base", "chat", "email", "project-tracker", "cloud-storage", "identity", "billing", "web"]
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "lastReviewedAt": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claimId", "text", "claimType", "customerFacing", "citations"],
+      "properties": {
+        "claimId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claimType": {
+          "type": "string",
+          "enum": ["factual", "policy", "empathy", "process", "commitment"]
+        },
+        "customerFacing": {
+          "type": "boolean",
+          "default": true
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sourceId", "lastReviewedAt"],
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "lastReviewedAt": {
+                "type": "string",
+                "format": "date"
+              },
+              "quoteOrSummary": {
+                "type": "string"
+              }
+            }
+          },
+          "default": []
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceId", "type", "source", "verifiedAt"],
+      "properties": {
+        "evidenceId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["verified-email", "sso-session", "step-up-challenge", "manual-review", "crm-match", "identity-provider-match"]
+        },
+        "source": {
+          "type": "string"
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "gateResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "checkedAt", "checkedBy"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pass", "block", "not-run"]
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checkedBy": {
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      }
+    },
+    "laneState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "killSwitch"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["autonomous", "draft-only", "paused"]
+        },
+        "killSwitch": {
+          "type": "boolean",
+          "description": "When true, this lane degrades to draft-only or paused while other lanes continue."
+        },
+        "reason": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string"
+        }
+      }
+    },
+    "auditEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entryId", "timestamp", "actor", "action", "summary"],
+      "properties": {
+        "entryId": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actor": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "connectorCategory": {
+          "type": "string"
+        },
+        "externalRef": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

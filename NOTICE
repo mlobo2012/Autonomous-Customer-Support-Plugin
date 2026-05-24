@@ -1,0 +1,13 @@
+Autonomous Customer Support Plugin
+
+This plugin is built on and derived from Anthropic's customer-support plugin from the knowledge-work-plugins collection.
+
+The autonomous multi-agent value added in this version includes:
+
+- Nineteen loadable agent-role definitions for intake, triage, routing, grounded answering, account actions, escalation, tracking, follow-up, KB self-healing, and adversarial verification.
+- Two non-bypassable PreToolUse hard gates: an identity gate for account/billing writes and a grounding gate for customer sends.
+- A durable Case Record contract and JSON Schema for cross-turn state, auditability, citations, lane state, and per-lane kill-switches.
+- A structured Action Plan schema that keeps account and billing writes behind an explicit policy firebreak.
+- Per-lane kill-switches that degrade a failing lane to draft-only operation without taking down the whole support system.
+
+The existing LICENSE file remains authoritative for license terms.

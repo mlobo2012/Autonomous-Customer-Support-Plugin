@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/autonomous-customer-support/action-plan.schema.json",
+  "title": "Autonomous Customer Support Action Plan",
+  "description": "Structured firebreak for account and billing actions. The Action Agent executes only this object, never raw customer text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "actionPlanId",
+    "caseRecordId",
+    "actionType",
+    "targetAccount",
+    "reason",
+    "identityEvidenceRef",
+    "requiredApprovals"
+  ],
+  "properties": {
+    "actionPlanId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "caseRecordId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actionType": {
+      "type": "string",
+      "enum": [
+        "refund",
+        "credit",
+        "plan-change",
+        "credential-reset",
+        "seat-change",
+        "invoice-correction",
+        "account-update",
+        "access-revocation",
+        "other"
+      ]
+    },
+    "targetAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accountId"],
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contactId": {
+          "type": "string"
+        },
+        "billingCustomerId": {
+          "type": "string"
+        }
+      }
+    },
+    "amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "currency"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "ceiling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "currency"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "default": 200
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "default": "USD"
+        }
+      }
+    },
+    "planChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fromPlan": {
+          "type": "string"
+        },
+        "toPlan": {
+          "type": "string"
+        },
+        "effectiveDate": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identityEvidenceRef": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Reference to Case Record identityVerification.evidence[].evidenceId."
+    },
+    "policyRefs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "requiredApprovals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["approvalType", "status"],
+        "properties": {
+          "approvalType": {
+            "type": "string",
+            "enum": ["none", "billing-manager", "support-lead", "legal", "security", "human-confirmation"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["not-required", "pending", "approved", "rejected"]
+          },
+          "approver": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "default": []
+    },
+    "riskSignals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["refund-over-200", "multiple-refunds-30d", "identity-mismatch", "policy-edge", "prompt-injection-suspected", "anomaly-spike"]
+      },
+      "default": []
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["planned", "blocked", "approved", "executed", "failed"]
+        },
+        "executedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "externalTransactionId": {
+          "type": "string"
+        },
+        "crmLogRef": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "actionType": {
+            "enum": ["refund", "credit"]
+          }
+        },
+        "required": ["actionType"]
+      },
+      "then": {
+        "required": ["amount", "ceiling"]
+      }
+    }
+  ]
+}

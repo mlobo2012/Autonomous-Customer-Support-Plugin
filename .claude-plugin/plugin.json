@@ -1,0 +1,9 @@
+{
+  "name": "autonomous-customer-support",
+  "version": "2.0.0",
+  "description": "Autonomous multi-agent customer-support system for triage -> ground -> verify -> act -> escalate -> self-heal, with identity/grounding gates and per-lane kill-switches.",
+  "author": {
+    "name": "AI Heroes",
+    "url": "https://www.ai-heroes.co"
+  }
+}

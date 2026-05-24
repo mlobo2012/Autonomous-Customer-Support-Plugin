@@ -1,0 +1,13 @@
+{
+  "name": "autonomous-customer-support",
+  "owner": {
+    "name": "mlobo2012",
+    "url": "https://github.com/mlobo2012"
+  },
+  "plugins": [
+    {
+      "name": "autonomous-customer-support",
+      "source": "./"
+    }
+  ]
+}
